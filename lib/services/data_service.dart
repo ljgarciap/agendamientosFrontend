@@ -110,4 +110,16 @@ class DataService {
         
     return Appointment.fromJson(data);
   }
+  Future<Map<String, dynamic>> getDashboardStats() async {
+    final response = await _api.get('dashboard/stats');
+    return response is Map<String, dynamic> ? response : {};
+  }
+
+  Future<List<User>> getCompanyClients() async {
+    final response = await _api.get('company/clients');
+    if (response is List) {
+       return response.map((json) => User.fromJson(json)).toList();
+    }
+    return [];
+  }
 }

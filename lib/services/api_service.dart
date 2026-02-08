@@ -18,7 +18,11 @@ class ApiService {
   }
 
   Future<dynamic> get(String endpoint) async {
-    final url = Uri.parse('$baseUrl/$endpoint');
+    // Add timestamp to prevent browser caching on Web
+    final separator = endpoint.contains('?') ? '&' : '?';
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final url = Uri.parse('$baseUrl/$endpoint${separator}_t=$timestamp'); // Fixed syntax
+    
     final headers = await _getHeaders();
     final response = await http.get(url, headers: headers);
     return _handleResponse(response);
@@ -44,6 +48,41 @@ class ApiService {
       body: jsonEncode(data),
     );
     return _handleResponse(response);
+  }
+
+  Future<dynamic> delete(String endpoint) async {
+    final url = Uri.parse('$baseUrl/$endpoint');
+    final headers = await _getHeaders();
+    final response = await http.delete(url, headers: headers);
+    return _handleResponse(response);
+  }
+
+  Future<dynamic> postMultipart(String endpoint, Map<String, String> fields, {List<int>? fileBytes, String? filename, String? fileField}) async {
+    final url = Uri.parse('$baseUrl/$endpoint');
+    final headers = await _getHeaders();
+    headers.remove('Content-Type');
+
+    var request = http.MultipartRequest('POST', url);
+    request.headers.addAll(headers);
+    request.fields.addAll(fields);
+
+    if (fileBytes != null && fileField != null && filename != null) {
+      request.files.add(http.MultipartFile.fromBytes(
+        fileField,
+        fileBytes,
+        filename: filename,
+      ));
+    }
+
+    final streamlinedResponse = await request.send();
+    final response = await http.Response.fromStream(streamlinedResponse);
+    return _handleResponse(response);
+  }
+
+  // Helper for PUT multipart (Laravel method spoofing)
+  Future<dynamic> postMultipartMethodPut(String endpoint, Map<String, String> fields, {List<int>? fileBytes, String? filename, String? fileField}) async {
+    fields['_method'] = 'PUT'; // Spoof PUT
+    return postMultipart(endpoint, fields, fileBytes: fileBytes, filename: filename, fileField: fileField);
   }
 
   dynamic _handleResponse(http.Response response) {

@@ -43,14 +43,14 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
       });
     } catch (e) {
       if (mounted) {
-         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error loading employees: $e')));
+         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error cargando empleados: $e')));
       }
     }
   }
 
   Future<void> _approveAndAssign() async {
     if (_selectedEmployee == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select an employee first')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Seleccione un empleado primero')));
       return;
     }
 
@@ -62,7 +62,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         assignedTo: _selectedEmployee!.id,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Assigned successfully!')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('¡Asignado exitosamente!')));
         Navigator.pop(context, true); // Return true to refresh list
       }
     } catch (e) {
@@ -96,19 +96,19 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Appointment Details')),
+      appBar: AppBar(title: const Text('Detalles de la Cita')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Service: ${widget.appointment.service.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('Servicio: ${widget.appointment.service.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            Text('Client: ${widget.appointment.user?.name ?? "Unknown"}'),
+            Text('Cliente: ${widget.appointment.user?.name ?? "Desconocido"}'),
             const SizedBox(height: 5),
-            Text('Date: ${widget.appointment.formattedDate}'),
+            Text('Fecha: ${widget.appointment.formattedDate}'),
             const SizedBox(height: 5),
-            Text('Location: ${widget.appointment.location}'),
+            Text('Ubicación: ${widget.appointment.location}'),
             
             // Map View
             if (widget.appointment.latitude != null && widget.appointment.longitude != null)
@@ -157,7 +157,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                               child: const Column(
                                 children: [
                                   Icon(Icons.directions_car, color: Colors.green, size: 30),
-                                  Text("Tech", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                                  Text("Técnico", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -169,13 +169,13 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
               ),
 
             const SizedBox(height: 5),
-            Text('Current Status: ${widget.appointment.status}'),
+            Text('Estado Actual: ${_translateStatus(widget.appointment.status)}'),
             
             // Show Rating if available
             if (widget.appointment.rating != null) ...[
               const SizedBox(height: 10),
               const Divider(),
-              const Text('Client Rating:', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text('Calificación del Cliente:', style: TextStyle(fontWeight: FontWeight.bold)),
               Row(
                 children: List.generate(5, (index) => Icon(
                   index < widget.appointment.rating! ? Icons.star : Icons.star_border,
@@ -183,18 +183,18 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                 )),
               ),
               if (widget.appointment.reviewComment != null)
-                Text('Comment: "${widget.appointment.reviewComment}"', style: const TextStyle(fontStyle: FontStyle.italic)),
+                Text('Comentario: "${widget.appointment.reviewComment}"', style: const TextStyle(fontStyle: FontStyle.italic)),
               const Divider(),
             ],
 
             if (widget.appointment.status == 'pending' || widget.appointment.status == 'confirmed') ...[
                const SizedBox(height: 30),
                
-               const Text('Assign Employee:', style: TextStyle(fontWeight: FontWeight.bold)),
+               const Text('Asignar Empleado:', style: TextStyle(fontWeight: FontWeight.bold)),
                DropdownButton<User>(
                  isExpanded: true,
                  value: _selectedEmployee,
-                 hint: const Text('Select Employee'),
+                 hint: const Text('Seleccionar Empleado'),
                  items: _employees.map((e) => DropdownMenuItem(value: e, child: Text(e.name))).toList(),
                  onChanged: (User? val) {
                    setState(() => _selectedEmployee = val);
@@ -213,7 +213,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                      child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                         onPressed: _cancel,
-                        child: const Text('Cancel Appointment', style: TextStyle(color: Colors.white)),
+                        child: const Text('Cancelar Cita', style: TextStyle(color: Colors.white)),
                      ),
                    ),
                    const SizedBox(width: 16),
@@ -221,7 +221,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                      child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
                         onPressed: _approveAndAssign,
-                        child: const Text('Approve & Assign', style: TextStyle(color: Colors.white)),
+                        child: const Text('Aprobar y Asignar', style: TextStyle(color: Colors.white)),
                      ),
                    ),
                 ],
@@ -231,8 +231,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                Center(
                  child: Text(
                    widget.appointment.status == 'cancelled' 
-                     ? 'Appointment Cancelled' 
-                     : 'Service is ${widget.appointment.status}. Actions disabled.',
+                     ? 'Cita Cancelada' 
+                     : 'El servicio está ${_translateStatus(widget.appointment.status)}. Acciones deshabilitadas.',
                    style: const TextStyle(fontSize: 16, fontStyle: FontStyle.italic, color: Colors.grey),
                  ),
                ),
@@ -240,5 +240,15 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
         ),
       ),
     );
+  }
+  String _translateStatus(String status) {
+    switch (status.toLowerCase()) {
+      case 'confirmed': return 'Confirmada';
+      case 'completed': return 'Completada';
+      case 'cancelled': return 'Cancelada';
+      case 'pending': return 'Pendiente';
+      case 'in_progress': return 'En Progreso';
+      default: return status;
+    }
   }
 }

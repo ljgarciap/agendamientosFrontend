@@ -11,7 +11,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home'),
+        title: const Text('Inicio'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -25,9 +25,9 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Welcome, ${user?.name ?? "User"}!'),
+            Text('Bienvenido, ${user?.name ?? "Usuario"}!'),
             const SizedBox(height: 20),
-            Text('Role: ${user?.role ?? "Unknown"}'),
+            Text('Rol: ${user?.role ?? "Desconocido"}'),
           ],
         ),
       ),

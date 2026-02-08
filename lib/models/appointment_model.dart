@@ -33,6 +33,38 @@ class Appointment {
     this.reviewComment,
   });
 
+  Appointment copyWith({
+    int? id,
+    DateTime? date,
+    String? status,
+    String? location,
+    String? latitude,
+    String? longitude,
+    Service? service,
+    User? user,
+    User? assignedUser,
+    String? employeeLatitude,
+    String? employeeLongitude,
+    int? rating,
+    String? reviewComment,
+  }) {
+    return Appointment(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      status: status ?? this.status,
+      location: location ?? this.location,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      service: service ?? this.service,
+      user: user ?? this.user,
+      assignedUser: assignedUser ?? this.assignedUser,
+      employeeLatitude: employeeLatitude ?? this.employeeLatitude,
+      employeeLongitude: employeeLongitude ?? this.employeeLongitude,
+      rating: rating ?? this.rating,
+      reviewComment: reviewComment ?? this.reviewComment,
+    );
+  }
+
   factory Appointment.fromJson(Map<String, dynamic> json) {
     return Appointment(
       id: json['id'],
